@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database exports (can be regenerated)
+db_data.json
+
+# Local files
+.vscode/
+01.png
+Memo.txt
+A Lire.txt
+
+# Environment
+.env
+*.env
+
+# IDE
+.idea/
+*.swp
+*.swo

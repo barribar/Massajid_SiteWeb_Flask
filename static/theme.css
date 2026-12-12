@@ -1,0 +1,394 @@
+/* Massajid du Maroc : thème zellige / arc outrepassé
+   À lier dans <head> à la place du bloc <style> d'origine. */
+
+:root {
+  --green: #0e3b2e;
+  --green-2: #14573f;
+  --teal: #0f6b6b;
+  --brass: #b58a2c;
+  --brass-soft: #e6d3a3;
+  --plaster: #f4efe4;
+  --paper: #fbf8f1;
+  --stone: #d8cfbb;
+  --ink: #1e2a24;
+  --muted: #5e675f;
+  --primary: var(--green);
+  --primary-light: var(--teal);
+  --accent: var(--brass);
+  --zellige: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23B58A2C' stroke-opacity='.38' stroke-width='1'%3E%3Crect x='20' y='20' width='40' height='40'/%3E%3Crect x='20' y='20' width='40' height='40' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='9'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Source Sans 3', system-ui, sans-serif;
+  background: var(--plaster);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.5;
+}
+
+:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+
+/* ---------- En-tête : porte en arc sur fond de zellige ---------- */
+.hero {
+  background: var(--green) var(--zellige);
+  padding: 3rem 1rem 0;
+  border-bottom: 6px solid var(--brass);
+  text-align: center;
+}
+.hero-arch {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--plaster);
+  border: 3px solid var(--brass);
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 70% 70% 0 0;
+  padding: 4.5rem 2rem 1.75rem;
+  box-shadow: inset 0 0 0 6px var(--plaster), inset 0 0 0 7px var(--brass-soft);
+}
+.hero h1 {
+  font-family: 'Amiri', serif;
+  font-size: clamp(2.2rem, 6vw, 3.4rem);
+  line-height: 1.25;
+  color: var(--green);
+  font-weight: 700;
+}
+.hero-fr {
+  font-family: 'Amiri', serif;
+  font-size: 1.5rem;
+  color: var(--teal);
+  margin-top: .25rem;
+}
+.hero-sub {
+  color: var(--muted);
+  max-width: 46ch;
+  margin: .5rem auto 0;
+}
+
+/* ---------- Navigation ---------- */
+nav {
+  background: var(--green-2);
+  border-bottom: 2px solid var(--brass);
+  padding: .65rem 1.5rem;
+}
+.nav-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.nav-links {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+.nav-links a {
+  color: var(--brass-soft);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: .95rem;
+  transition: color .2s ease;
+}
+.nav-links a:hover { color: #fff; }
+.nav-links a i { color: var(--brass); margin-right: .35rem; }
+
+/* ---------- Contenu ---------- */
+.container { max-width: 1400px; margin: 0 auto; padding: 0 1.5rem; width: 100%; flex: 1; }
+
+.filters-section {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--paper);
+  border: 1px solid var(--stone);
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: .75rem;
+  box-shadow: 0 6px 16px -10px rgba(14, 59, 46, .35);
+}
+.search-box { position: relative; }
+.search-box i { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); color: var(--teal); }
+.search-box input,
+.filter-select select {
+  width: 100%;
+  padding: .7rem 1rem;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: 1.5px solid var(--stone);
+  border-radius: 8px;
+}
+.search-box input { padding-left: 2.6rem; }
+.search-box input:focus,
+.filter-select select:focus { border-color: var(--teal); outline: none; box-shadow: 0 0 0 3px rgba(15, 107, 107, .2); }
+
+.stats-bar { margin-bottom: 1.25rem; color: var(--muted); font-weight: 600; }
+.empty { text-align: center; color: var(--muted); padding: 3rem 1rem; }
+
+/* ---------- Cartes ---------- */
+.masjids-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1.5rem; }
+
+.masjid-card {
+  background: var(--paper);
+  border: 1px solid var(--stone);
+  border-radius: 4px 4px 22px 22px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
+}
+
+.masjid-header {
+  background: var(--green) var(--zellige);
+  color: var(--paper);
+  padding: 1.1rem 1.25rem 1rem;
+  border-bottom: 3px solid var(--brass);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .4rem;
+}
+.masjid-card h4 {
+  order: -2;
+  flex: 0 0 100%;
+  font-family: 'Amiri', serif;
+  font-size: 1.65rem;
+  line-height: 1.3;
+  font-weight: 700;
+  color: var(--paper);
+  text-align: right;
+  direction: rtl;
+}
+.masjid-card h3 {
+  order: -1;
+  flex: 0 0 100%;
+  font-family: 'Amiri', serif;
+  font-size: 1.1rem;
+  font-weight: 400;
+  color: var(--brass-soft);
+  margin-bottom: .4rem;
+}
+.badge {
+  background: rgba(244, 239, 228, .14);
+  border: 1px solid rgba(230, 211, 163, .5);
+  color: var(--paper);
+  padding: .1rem .65rem;
+  border-radius: 999px;
+  font-size: .82rem;
+}
+
+.masjid-body { padding: 1rem 1.25rem; flex: 1; display: flex; flex-direction: column; gap: .7rem; }
+.masjid-body:empty { padding: 0; }
+.info-row { display: flex; gap: .7rem; align-items: baseline; font-size: .95rem; }
+.info-row i { color: var(--teal); width: 1rem; flex: none; }
+.info-row span, .comment-box { unicode-bidi: plaintext; text-align: start; overflow-wrap: anywhere; }
+.comment-box {
+  font-family: 'Amiri', serif;
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: var(--ink);
+  background: #fff;
+  border-inline-start: 3px solid var(--brass);
+  padding: .6rem .9rem;
+  white-space: pre-line;
+}
+
+/* ---------- Carte & Galerie à la demande ---------- */
+.map-container { position: relative; height: 210px; background: var(--plaster) var(--zellige); border-top: 1px solid var(--stone); overflow: hidden; }
+.map-container iframe { width: 100%; height: 100%; border: 0; }
+.media-actions {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  flex-wrap: wrap;
+  padding: .75rem;
+}
+.map-btn {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: max-content;
+  height: max-content;
+  font: inherit;
+  font-weight: 600;
+  font-size: .9rem;
+  color: var(--green);
+  background: var(--paper);
+  border: 1.5px solid var(--brass);
+  border-radius: 999px;
+  padding: .48rem 1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  transition: background .2s ease, color .2s ease;
+}
+.media-actions .map-btn {
+  position: static;
+  margin: 0;
+}
+.map-btn:hover { background: var(--green); color: var(--paper); }
+.map-btn-img { color: var(--teal); }
+.map-btn-img:hover { background: var(--teal); color: var(--paper); border-color: var(--teal); }
+
+.gallery-view {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #122820;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gallery-view img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: zoom-in;
+}
+.gallery-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(14, 59, 46, .82);
+  color: var(--paper);
+  border: 1px solid var(--brass);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.gallery-nav:hover { background: var(--brass); color: var(--green); }
+.gallery-prev { left: .5rem; }
+.gallery-next { right: .5rem; }
+.gallery-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: .35rem .6rem;
+  background: linear-gradient(transparent, rgba(14, 59, 46, .9));
+  color: var(--paper);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: .82rem;
+}
+.gallery-bar-actions { display: flex; gap: .35rem; }
+.media-mini-btn {
+  background: rgba(251, 248, 241, .92);
+  color: var(--green);
+  border: 1px solid var(--brass);
+  border-radius: 999px;
+  padding: .15rem .55rem;
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.media-mini-btn:hover { background: var(--brass); color: #fff; }
+.media-switch-corner {
+  position: absolute;
+  top: .5rem;
+  right: .5rem;
+  z-index: 2;
+}
+.gallery-empty {
+  padding: 1rem;
+  text-align: center;
+  color: var(--ink);
+  background: rgba(251, 248, 241, .94);
+  border: 1px solid var(--brass);
+  border-radius: 10px;
+  margin: .75rem;
+  font-size: .88rem;
+}
+
+/* ---------- Lightbox ---------- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(10, 26, 20, .92);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+.lightbox.open { display: flex; }
+.lightbox-inner {
+  position: relative;
+  max-width: 92vw;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .75rem;
+}
+.lightbox-inner img {
+  max-width: 90vw;
+  max-height: 78vh;
+  border: 3px solid var(--brass);
+  border-radius: 10px;
+  object-fit: contain;
+  background: #0d1f18;
+}
+.lightbox-caption { color: var(--brass-soft); font-size: .95rem; }
+.lightbox-close {
+  position: fixed;
+  top: 1rem;
+  right: 1.25rem;
+  background: var(--paper);
+  color: var(--green);
+  border: 2px solid var(--brass);
+  border-radius: 999px;
+  padding: .35rem .85rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ---------- Pied de carte ---------- */
+.card-footer { padding: .9rem 1.25rem 1.1rem; display: flex; gap: .6rem; flex-wrap: wrap; }
+.btn {
+  padding: .5rem 1.1rem;
+  background: var(--green);
+  color: var(--paper);
+  text-decoration: none;
+  border: 1.5px solid var(--green);
+  border-radius: 8px;
+  font-size: .92rem;
+  font-weight: 600;
+}
+.btn:hover { background: var(--green-2); }
+.btn-fb { background: transparent; color: var(--green); border-color: var(--stone); }
+.btn-fb:hover { background: #fff; border-color: var(--green); }
+
+footer {
+  background: var(--green) var(--zellige);
+  color: var(--brass-soft);
+  border-top: 6px solid var(--brass);
+  text-align: center;
+  padding: 2rem 1rem;
+  margin-top: 3.5rem;
+}
+
+@media (max-width: 520px) {
+  .hero-arch { padding-top: 3.5rem; }
+  .container { padding: 0 1rem; }
+  .masjids-grid { grid-template-columns: 1fr; }
+}

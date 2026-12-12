@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Massajid du Maroc{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+</head>
+<body>
+    <header class="hero">
+        <div class="hero-arch">
+            <h1 lang="ar" dir="rtl">دليل مساجد المغرب</h1>
+            <p class="hero-fr">Massajid du Maroc</p>
+            <p class="hero-sub">Découvrez le patrimoine architectural et spirituel des mosquées du Royaume</p>
+        </div>
+    </header>
+
+    <nav>
+        <div class="nav-container">
+            <div class="nav-links">
+                <a href="/"><i class="fas fa-home"></i> Accueil</a>
+                <a href="/api/regions"><i class="fas fa-list"></i> Régions (API)</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Massajid du Maroc — Patrimoine spirituel et architectural du Royaume</p>
+    </footer>
+
+    <div class="lightbox" id="imageLightbox" onclick="if (event.target === this) closeLightbox()">
+        <button type="button" class="lightbox-close" onclick="closeLightbox()"><i class="fas fa-times"></i> Fermer</button>
+        <div class="lightbox-inner">
+            <img id="lightboxImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Aperçu de la mosquée">
+            <div class="lightbox-caption" id="lightboxCaption"></div>
+        </div>
+    </div>
+
+    <script>
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function renderMediaActions(container) {
+            const mapSrc = container.getAttribute('data-map-src') || '';
+            const masjidId = container.getAttribute('data-masjid-id') || '';
+            const imgCount = Number(container.getAttribute('data-img-count') || 0);
+            const mapBtn = mapSrc
+                ? `<button type="button" class="map-btn" onclick="loadMap(this)"><i class="fas fa-map-marked-alt"></i> Afficher la carte</button>`
+                : '';
+            const imgBtn = imgCount > 0
+                ? `<button type="button" class="map-btn map-btn-img" onclick="loadImages(this)"><i class="fas fa-images"></i> Afficher images (${imgCount})</button>`
+                : '';
+            if (!mapBtn && !imgBtn) {
+                container.innerHTML = `<div class="empty" style="padding: 4.5rem 1rem;">Média non disponible</div>`;
+                return;
+            }
+            container.innerHTML = `<div class="media-actions">${mapBtn}${imgBtn}</div>`;
+        }
+
+        function loadMap(button) {
+            const container = button.closest('.map-container');
+            const src = container?.getAttribute('data-map-src') || button.getAttribute('data-map-src');
+            if (!container || !src) return;
+            const imgCount = Number(container.getAttribute('data-img-count') || 0);
+            const switchBtn = imgCount > 0
+                ? `<button type="button" class="media-mini-btn media-switch-corner" onclick="loadImages(this)"><i class="fas fa-images"></i> Images (${imgCount})</button>`
+                : `<button type="button" class="media-mini-btn media-switch-corner" onclick="renderMediaActions(this.closest('.map-container'))"><i class="fas fa-times"></i></button>`;
+
+            container.innerHTML = `${switchBtn}`;
+            const iframe = document.createElement('iframe');
+            iframe.src = src;
+            iframe.loading = 'lazy';
+            iframe.allowFullscreen = true;
+            iframe.referrerPolicy = 'no-referrer-when-downgrade';
+            container.appendChild(iframe);
+        }
+
+        const galleryCache = new Map();
+
+        async function loadImages(button) {
+            const container = button.closest('.map-container');
+            if (!container) return;
+            const masjidId = container.getAttribute('data-masjid-id');
+            const inlineImages = container.getAttribute('data-images');
+
+            if (inlineImages) {
+                try {
+                    const parsed = JSON.parse(inlineImages);
+                    container._images = parsed;
+                    container._imgIndex = 0;
+                    renderGallery(container);
+                    return;
+                } catch (e) {}
+            }
+
+            if (!masjidId) return;
+            if (galleryCache.has(masjidId)) {
+                container._images = galleryCache.get(masjidId);
+                container._imgIndex = 0;
+                renderGallery(container);
+                return;
+            }
+
+            container.innerHTML = `<div class="media-actions"><span class="map-btn"><i class="fas fa-spinner fa-spin"></i> Chargement...</span></div>`;
+            try {
+                const res = await fetch(`/api/masjids/${encodeURIComponent(masjidId)}/images`);
+                const data = await res.json();
+                const imgs = (data.images || []).map(i => i.url);
+                galleryCache.set(masjidId, imgs);
+                container._images = imgs;
+                container._imgIndex = 0;
+                renderGallery(container);
+            } catch (err) {
+                container.innerHTML = `<div class="gallery-empty">Erreur lors du chargement des images.</div>`;
+            }
+        }
+
+        function renderGallery(container) {
+            const images = container._images || [];
+            const mapSrc = container.getAttribute('data-map-src') || '';
+            const masjidName = container.getAttribute('data-masjid-name') || 'Mosquée';
+            if (!images.length) {
+                container.innerHTML = `
+                    <div class="gallery-empty">
+                        Aucune image trouvée pour cette mosquée.
+                        ${mapSrc ? `<div style="margin-top:.5rem;"><button type="button" class="media-mini-btn" onclick="loadMap(this)"><i class="fas fa-map-marked-alt"></i> Afficher la carte</button></div>` : ''}
+                    </div>`;
+                return;
+            }
+
+            const idx = ((container._imgIndex || 0) % images.length + images.length) % images.length;
+            container._imgIndex = idx;
+            const url = images[idx];
+
+            container.innerHTML = `
+                <div class="gallery-view">
+                    <img src="${escapeHtml(url)}" alt="${escapeHtml(masjidName)}"
+                         onclick="openLightbox('${escapeHtml(url)}', '${escapeHtml(masjidName)} (${idx + 1}/${images.length})')"
+                         onerror="handleImgError(this)">
+                    ${images.length > 1 ? `
+                        <button type="button" class="gallery-nav gallery-prev" aria-label="Image précédente" onclick="stepGallery(this, -1)"><i class="fas fa-chevron-left"></i></button>
+                        <button type="button" class="gallery-nav gallery-next" aria-label="Image suivante" onclick="stepGallery(this, 1)"><i class="fas fa-chevron-right"></i></button>
+                    ` : ''}
+                    <div class="gallery-bar">
+                        <span>Photo ${idx + 1} / ${images.length}</span>
+                        <div class="gallery-bar-actions">
+                            <button type="button" class="media-mini-btn" onclick="openLightbox('${escapeHtml(url)}', '${escapeHtml(masjidName)} (${idx + 1}/${images.length})')"><i class="fas fa-expand"></i></button>
+                            ${mapSrc ? `<button type="button" class="media-mini-btn" onclick="loadMap(this)"><i class="fas fa-map-marked-alt"></i> Carte</button>` : ''}
+                            <button type="button" class="media-mini-btn" onclick="renderMediaActions(this.closest('.map-container'))"><i class="fas fa-times"></i></button>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function handleImgError(imgEl) {
+            const container = imgEl.closest('.map-container');
+            if (!container) return;
+            const images = container._images || [];
+            const idx = container._imgIndex || 0;
+            images.splice(idx, 1);
+
+            if (images.length > 0) {
+                container._imgIndex = idx >= images.length ? 0 : idx;
+                renderGallery(container);
+                return;
+            }
+
+            const mapSrc = container.getAttribute('data-map-src') || '';
+            container.innerHTML = `
+                <div class="gallery-empty">
+                    <div><strong>Images non disponibles sur GitHub pour cette mosquée</strong></div>
+                    <div style="display:flex; justify-content:center; gap:.4rem; margin-top:.55rem; flex-wrap:wrap;">
+                        ${mapSrc ? `<button type="button" class="media-mini-btn" onclick="loadMap(this)"><i class="fas fa-map-marked-alt"></i> Afficher la carte</button>` : ''}
+                        <button type="button" class="media-mini-btn" onclick="renderMediaActions(this.closest('.map-container'))">Fermer</button>
+                    </div>
+                </div>`;
+        }
+
+        function stepGallery(btn, delta) {
+            const container = btn.closest('.map-container');
+            if (!container) return;
+            container._imgIndex = (container._imgIndex || 0) + delta;
+            renderGallery(container);
+        }
+
+        const LIGHTBOX_PLACEHOLDER = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+        function openLightbox(src, caption) {
+            const lb = document.getElementById('imageLightbox');
+            const img = document.getElementById('lightboxImg');
+            img.src = src;
+            img.alt = caption || 'Aperçu de la mosquée';
+            document.getElementById('lightboxCaption').innerText = caption || '';
+            lb.classList.add('open');
+        }
+
+        function closeLightbox() {
+            const lb = document.getElementById('imageLightbox');
+            const img = document.getElementById('lightboxImg');
+            lb.classList.remove('open');
+            img.src = LIGHTBOX_PLACEHOLDER;
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeLightbox();
+        });
+
+        function filterMasjids() {
+            const searchInput = (document.getElementById('searchInput')?.value || '').toLowerCase();
+            const regionFilter = document.getElementById('regionFilter')?.value || '';
+            const cards = document.querySelectorAll('.masjid-card');
+            let count = 0;
+
+            cards.forEach(card => {
+                const text = (card.getAttribute('data-search') || '').toLowerCase();
+                const reg = card.getAttribute('data-region') || '';
+                const matchesSearch = text.includes(searchInput);
+                const matchesRegion = !regionFilter || reg === regionFilter || !card.hasAttribute('data-region');
+
+                if (matchesSearch && matchesRegion) {
+                    card.style.display = 'flex';
+                    count++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            const resultsEl = document.getElementById('resultsCount');
+            if (resultsEl) {
+                resultsEl.innerText = `Affichage de ${count} mosquée${count > 1 ? 's' : ''}`;
+            }
+
+            const emptyEl = document.getElementById('emptyState');
+            if (emptyEl) {
+                emptyEl.style.display = count === 0 && cards.length > 0 ? 'block' : 'none';
+            }
+        }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

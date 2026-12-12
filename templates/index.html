@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil - Massajid du Maroc{% endblock %}
+
+{% block content %}
+<div class="filters-section">
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Rechercher par nom, ville, quartier..." oninput="filterMasjids()">
+    </div>
+    <div class="filter-select">
+        <select id="regionFilter" onchange="loadMasjids()">
+            <option value="">Toutes les régions</option>
+            {% for region in regions %}
+            <option value="{{ region.id }}">{{ region.nomFr }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+<div class="stats-bar" id="resultsCount">Chargement des mosquées...</div>
+
+<div class="masjids-grid" id="masjidsGrid"></div>
+<div class="empty" id="emptyState" style="display:none;">Aucune mosquée ne correspond à votre recherche.</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function extractIframeSrc(iframeHtml) {
+    if (!iframeHtml) return '';
+    const match = iframeHtml.match(/src=["']([^"']+)["']/i);
+    return match ? match[1] : '';
+}
+
+async function loadMasjids() {
+    const regionId = document.getElementById('regionFilter').value;
+    const response = await fetch(`/api/masjids?region_id=${encodeURIComponent(regionId)}`);
+    const data = await response.json();
+
+    const grid = document.getElementById('masjidsGrid');
+    const html = data.masjids.map(m => {
+        const searchText = `${m.nomFr || ''} ${m.nomAr || ''} ${m.quartier || ''} ${m.province_nomFr || ''} ${m.region_nomFr || ''}`.toLowerCase();
+        const mapSrc = extractIframeSrc(m.iframe);
+        const imgCount = Number(m.image_count || 0);
+        const prefBadge = (m.prefecture_nomFr && m.prefecture_nomFr !== m.province_nomFr)
+            ? `<span class="badge">${escapeHtml(m.prefecture_nomFr)}</span>` : '';
+
+        const mapBtn = mapSrc
+            ? `<button type="button" class="map-btn" onclick="loadMap(this)"><i class="fas fa-map-marked-alt"></i> Afficher la carte</button>`
+            : '';
+        const imgBtn = imgCount > 0
+            ? `<button type="button" class="map-btn map-btn-img" onclick="loadImages(this)"><i class="fas fa-images"></i> Afficher images (${imgCount})</button>`
+            : '';
+        const mediaContent = (mapBtn || imgBtn)
+            ? `<div class="media-actions">${mapBtn}${imgBtn}</div>`
+            : `<div class="empty" style="padding: 4.5rem 1rem;">Média non disponible</div>`;
+
+        return `
+        <div class="masjid-card" data-search="${escapeHtml(searchText)}">
+            <div class="masjid-header">
+                <h3>${escapeHtml(m.nomFr)}</h3>
+                <h4>${escapeHtml(m.nomAr || '')}</h4>
+                <span class="badge">${escapeHtml(m.province_nomFr || '')}</span>
+                ${prefBadge}
+                <span class="badge">${escapeHtml(m.region_nomFr || '')}</span>
+            </div>
+            <div class="masjid-body">
+                ${m.quartier ? `<div class="info-row"><i class="fas fa-city"></i><span>${escapeHtml(m.quartier)}</span></div>` : ''}
+                ${m.adresse ? `<div class="info-row"><i class="fas fa-map-pin"></i><span>${escapeHtml(m.adresse)}</span></div>` : ''}
+                ${m.commentaire ? `<div class="comment-box">${escapeHtml(m.commentaire)}</div>` : ''}
+            </div>
+            <div class="map-container" data-map-src="${escapeHtml(mapSrc)}" data-masjid-id="${m.id}" data-masjid-name="${escapeHtml(m.nomFr)}" data-img-count="${imgCount}">
+                ${mediaContent}
+            </div>
+            <div class="card-footer">
+                ${m.position ? `<a href="${escapeHtml(m.position)}" target="_blank" rel="noopener" class="btn"><i class="fas fa-directions"></i> Itinéraire</a>` : ''}
+                ${m.facebook_url ? `<a href="${escapeHtml(m.facebook_url)}" target="_blank" rel="noopener" class="btn btn-fb"><i class="fab fa-facebook"></i> Facebook</a>` : ''}
+            </div>
+        </div>`;
+    });
+
+    grid.innerHTML = html.join('');
+    filterMasjids();
+}
+
+document.addEventListener('DOMContentLoaded', loadMasjids);
+</script>
+{% endblock %}
